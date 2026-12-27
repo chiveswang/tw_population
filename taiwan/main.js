@@ -52,13 +52,11 @@ function initialize() {
 
     map.data.addListener('mouseover', function (event) {
         var Cunli = event.feature.getProperty('C_Name') + event.feature.getProperty('T_Name') + event.feature.getProperty('V_Name');
-        var p = event.feature.getProperty('num') * 100;
-        if(isNaN(p)) {
-            p = 0;
-        }
+        var ratio = event.feature.getProperty('num');
+        var percent = ratio == null ? '無人口資料' : (ratio * 100).toFixed(2) + ' %';
         map.data.revertStyle();
         map.data.overrideStyle(event.feature, {fillColor: 'white'});
-        $('#content').html('<div>' + Cunli + ' ：' + p + ' %</div>').removeClass('text-muted');
+        $('#content').text(Cunli + ' ：' + percent).removeClass('text-muted');
     });
 
     map.data.addListener('mouseout', function (event) {
@@ -80,7 +78,7 @@ function initialize() {
             profile += '<tr><th>< 15</th><td>' + cunliData[Cunli][8] + '</td></tr>';
             profile += '<tr><th>15 - 65</th><td>' + cunliData[Cunli][9] + '</td></tr>';
             profile += '<tr><th>&gt; 65</th><td>' + cunliData[Cunli][10] + '</td></tr>';
-            profile += '<tr><th>&gt; 65 比率</th><td>' + (event.feature.getProperty('num') * 100) + ' %</td></tr>';
+            profile += '<tr><th>&gt; 65 比率</th><td>' + (event.feature.getProperty('num') * 100).toFixed(2) + ' %</td></tr>';
         }
         profile += '</table>';
         $('#cunliProfile').html(profile);
