@@ -1,15 +1,29 @@
 $.ajaxSetup({async: false});
 
-var map, cunliData = [];
+var map, cunli, cunliData = {};
 
 $.get('cunli/2015/07.csv', function (data) {
     var lines = $.csv.toArrays(data);
-    for (k in lines) {
-        if (k > 0) {
-            cunliData[lines[k][1]] = lines[k];
+    lines.slice(1).forEach(function (row) {
+        if (row[1]) {
+            cunliData[row[1]] = row;
         }
-    }
+    });
 });
+
+function updateRatios(features, rows) {
+    features.forEach(function (feature) {
+        var row = rows[feature.getProperty('VILLAGE_ID')];
+        if (row && Number(row[5]) > 0) {
+            feature.setProperty('num', row[10] / row[5]);
+        }
+    });
+}
+
+function refreshPopulation() {
+    updateRatios(cunli, cunliData);
+}
+
 function initialize() {
 
     /*map setting*/
@@ -24,12 +38,7 @@ function initialize() {
         cunli = map.data.addGeoJson(topojson.feature(data, data.objects.cunli));
     });
 
-    cunli.forEach(function (value) {
-        var key = value.getProperty('VILLAGE_ID');
-        if(cunliData[key] && cunliData[key][5] !== 0) {
-            value.setProperty('num', cunliData[key][10] / cunliData[key][5]);
-        }
-    });
+    refreshPopulation();
 
     map.data.setStyle(function (feature) {
         color = ColorBar(feature.getProperty('num'));
