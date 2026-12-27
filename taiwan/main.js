@@ -20,8 +20,14 @@ function updateRatios(features, rows) {
     });
 }
 
+var overviews = [];
+
 function refreshPopulation() {
     updateRatios(cunli, cunliData);
+    overviews.forEach(function (overview) {
+        Object.assign(overview.rows, sumProfiles(cunliData, overview.townToGroup));
+        updateRatios(overview.polygons, overview.rows);
+    });
 }
 
 function initialize() {
@@ -36,12 +42,15 @@ function initialize() {
 
     $.getJSON('taiwan/cunli.json', function (data) {
         cunli = map.data.addGeoJson(topojson.feature(data, data.objects.cunli));
+        refreshPopulation();
+        bindPopulationLayer(map.data, cunliData);
+        setupOverview(data);
     });
+}
 
-    refreshPopulation();
-
-    map.data.setStyle(function (feature) {
-        color = ColorBar(feature.getProperty('num'));
+function bindPopulationLayer(layer, cunliData) {
+    layer.setStyle(function (feature) {
+        var color = ColorBar(feature.getProperty('num'));
         return {
             fillColor: color,
             fillOpacity: 0.6,
@@ -50,21 +59,22 @@ function initialize() {
         }
     });
 
-    map.data.addListener('mouseover', function (event) {
+    layer.addListener('mouseover', function (event) {
         var Cunli = event.feature.getProperty('C_Name') + event.feature.getProperty('T_Name') + event.feature.getProperty('V_Name');
         var ratio = event.feature.getProperty('num');
         var percent = ratio == null ? '無人口資料' : (ratio * 100).toFixed(2) + ' %';
-        map.data.revertStyle();
-        map.data.overrideStyle(event.feature, {fillColor: 'white'});
+        layer.revertStyle();
+        layer.overrideStyle(event.feature, {fillColor: 'white'});
         $('#content').text(Cunli + ' ：' + percent).removeClass('text-muted');
     });
 
-    map.data.addListener('mouseout', function (event) {
-        map.data.revertStyle();
+    layer.addListener('mouseout', function (event) {
+        layer.revertStyle();
         $('#content').html('在地圖上滑動或點選以顯示數據').addClass('text-muted');
     });
 
-    map.data.addListener('click', function (event) {
+    layer.addListener('click', function (event) {
+        $('#populationPyramid').toggle(layer === map.data);
         var Cunli = event.feature.getProperty('VILLAGE_ID');
         var CunliTitle = event.feature.getProperty('C_Name') + event.feature.getProperty('T_Name') + event.feature.getProperty('V_Name');
         var profile = '<table class="table table-bordered">';
