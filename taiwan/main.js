@@ -15,7 +15,7 @@ function updateRatios(features, rows) {
     features.forEach(function (feature) {
         var row = rows[feature.getProperty('VILLAGE_ID')];
         if (row && Number(row[5]) > 0) {
-            feature.setProperty('num', row[10] / row[5]);
+            feature.setProperty('num', thresholdCount(row) / row[5]);
         }
     });
 }
@@ -67,6 +67,7 @@ function initialize() {
     map.data.addListener('click', function (event) {
         var Cunli = event.feature.getProperty('VILLAGE_ID');
         var CunliTitle = event.feature.getProperty('C_Name') + event.feature.getProperty('T_Name') + event.feature.getProperty('V_Name');
+        selectedAgeRow = function () { return cunliData[Cunli]; };
         var profile = '<table class="table table-bordered">';
         profile += '<tr><td colspan="2" align="center"><h3>' + CunliTitle + '</h3></td></tr>';
         if(cunliData[Cunli]) {
@@ -78,7 +79,7 @@ function initialize() {
             profile += '<tr><th>< 15</th><td>' + cunliData[Cunli][8] + '</td></tr>';
             profile += '<tr><th>15 - 65</th><td>' + cunliData[Cunli][9] + '</td></tr>';
             profile += '<tr><th>&gt; 65</th><td>' + cunliData[Cunli][10] + '</td></tr>';
-            profile += '<tr><th>&gt; 65 比率</th><td>' + (event.feature.getProperty('num') * 100).toFixed(2) + ' %</td></tr>';
+            profile += '<tr id="ageSummary">' + ageSummary(cunliData[Cunli]) + '</tr>';
         }
         profile += '</table>';
         $('#cunliProfile').html(profile);

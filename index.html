@@ -71,7 +71,15 @@
                 <div id="detail" class="col-md-12">
                     <div class="col-md-8 col-sm-12 col-xs-12">
                         <h3 id="title"></h3>
-                        <div style="float: left;">老年人口比例
+                        <form id="ageForm" class="form-inline">
+                            <label for="age">統計年齡下限（含）</label>
+                            <input id="age" class="form-control" type="number" min="0" max="100"
+                                   value="66" step="1" required style="display: inline-block; width: 6em"> 歲
+                            <button class="btn btn-primary" type="submit">套用</button>
+                            <button class="btn btn-default" type="reset">還原</button>
+                            <p id="ageStatus" role="status"></p>
+                        </form>
+                        <div style="float: left;"><strong id="ageLegend">66 歲以上人口比例</strong>
                             <span class="colorBox" style="background-color: white;"></span>&nbsp;0% ~ 5%
                             <span class="colorBox" style="background-color: green;"></span>&nbsp;6% ~ 10%
                             <span class="colorBox" style="background-color: yellow;"></span>&nbsp;11% ~ 15%
@@ -134,6 +142,7 @@
         <script src="//maxcdn.bootstrapcdn.com/bootstrap/3.3.1/js/bootstrap.min.js"></script>
         <script src="//maps.googleapis.com/maps/api/js?v=3"></script>
         <script src="taiwan/jquery.csv-0.71.js"></script>
+        <script src="taiwan/threshold.js"></script>
         <script src="taiwan/ColorBar.js"></script>
         <script src="taiwan/topojson.js"></script>
         <script src="taiwan/main.js"></script>
